@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Redcity – Site Officiel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    
+:root {
+  --red: #e0152a;
+  --red-dark: #9b0d1c;
+  --purple: #7a3fa0;
+  --white: #ffffff;
+  --offwhite: #e8e8e8;
+  --dark: #0a0a0a;
+  --dark2: #111111;
+  --dark3: #161616;
+  --gray: #666;
+  --gray2: #333;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--dark);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; height: 64px;
+  background: rgba(8,8,8,0.92);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; }
+.nav-logo svg { width: 40px; height: 40px; }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a {
+  text-decoration: none; color: var(--offwhite);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;
+  transition: color 0.2s; position: relative; padding-bottom: 4px;
+  cursor: pointer;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: var(--red);
+  transform: scaleX(0); transition: transform 0.2s;
+}
+.nav-links a.active::after, .nav-links a:hover::after { transform: scaleX(1); }
+.nav-links a.active, .nav-links a:hover { color: var(--white); }
+
+.nav-right { display: flex; align-items: center; gap: 18px; }
+.player-count {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13px;
+  font-weight: 600; letter-spacing: 1px; color: var(--offwhite);
+}
+.play-icon {
+  width: 26px; height: 26px; border: 1.5px solid var(--white);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.play-icon::after {
+  content: ''; border-style: solid;
+  border-width: 4px 0 4px 8px;
+  border-color: transparent transparent transparent var(--white);
+  margin-left: 2px;
+}
+.live-dot {
+  width: 7px; height: 7px; background: #2ecc71;
+  border-radius: 50%; animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.5;transform:scale(0.8)}
+}
+.nav-socials { display: flex; gap: 10px; align-items: center; }
+.nav-socials a { color: var(--offwhite); transition: color 0.2s; display: flex; }
+.nav-socials a:hover { color: var(--red); }
+.nav-socials svg { width: 17px; height: 17px; fill: currentColor; }
+
+.page-header {
+  padding: 120px 60px 60px;
+  background: linear-gradient(to bottom, rgba(224,21,42,0.08) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.page-header-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--red); margin-bottom: 12px;
+}
+.page-header h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(40px, 6vw, 80px); font-weight: 900;
+  text-transform: uppercase; letter-spacing: 2px; line-height: 1;
+}
+.page-header p {
+  margin-top: 14px; color: var(--gray); font-size: 15px; max-width: 500px;
+}
+
+footer {
+  margin-top: 80px; padding: 40px 60px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-left {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; letter-spacing: 2px; color: var(--gray);
+  text-transform: uppercase;
+}
+.footer-socials { display: flex; gap: 14px; }
+.footer-socials a { color: var(--gray); transition: color 0.2s; display:flex; }
+.footer-socials a:hover { color: var(--white); }
+.footer-socials svg { width: 16px; height: 16px; fill: currentColor; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+    
+.hero {
+  position: relative; width: 100%; height: 100vh;
+  min-height: 600px; display: flex;
+  align-items: center; justify-content: center;
+  text-align: center; overflow: hidden;
+}
+.hero-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center; z-index: 0;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 50%, rgba(122,63,160,0.32) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 55% at 72% 45%, rgba(180,20,40,0.22) 0%, transparent 60%),
+    rgba(0,0,0,0.48);
+}
+.hero-vignette {
+  position: absolute; inset: 0; z-index: 2;
+  background: radial-gradient(ellipse 100% 100% at 50% 50%, transparent 35%, rgba(0,0,0,0.75) 100%);
+  pointer-events: none;
+}
+.hero-bottom-fade {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 200px; z-index: 2;
+  background: linear-gradient(to top, #0a0a0a 0%, transparent 100%);
+  pointer-events: none;
+}
+.hero-content {
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 14px;
+}
+.hero-eyebrow {
+  font-family: 'Barlow', sans-serif;
+  font-size: clamp(13px,1.8vw,17px); font-weight: 500;
+  letter-spacing: 1.5px; color: var(--offwhite);
+}
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(38px, 6.5vw, 78px);
+  font-weight: 900; line-height: 1;
+  text-transform: uppercase; letter-spacing: 3px;
+  color: var(--white);
+  text-shadow: 0 4px 40px rgba(0,0,0,0.6);
+}
+.btn-join {
+  margin-top: 16px; padding: 15px 50px;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  color: var(--white);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px; font-weight: 700; letter-spacing: 3.5px;
+  text-transform: uppercase; cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+  backdrop-filter: blur(8px); text-decoration: none; display: inline-block;
+}
+.btn-join:hover {
+  background: var(--red);
+  border-color: var(--red);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(224,21,42,0.4);
+}
+.info-section {
+  padding: 80px 60px;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 2px;
+}
+.info-card {
+  padding: 48px 40px;
+  background: var(--dark2);
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.3s, border-color 0.3s;
+  position: relative; overflow: hidden;
+}
+.info-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 2px; background: var(--red);
+  transform: scaleX(0); transition: transform 0.3s;
+}
+.info-card:hover { background: #151515; border-color: rgba(255,255,255,0.1); }
+.info-card:hover::before { transform: scaleX(1); }
+.info-card-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 4px;
+  color: var(--red); text-transform: uppercase; margin-bottom: 16px;
+}
+.info-card h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 26px; font-weight: 900; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.info-card p { font-size: 14px; color: var(--gray); line-height: 1.7; }
+
+    
+.rules-container {
+  max-width: 900px; margin: 0 auto;
+  padding: 0 60px 80px;
+}
+.rules-category {
+  margin-bottom: 56px;
+}
+.rules-cat-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 900; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--white);
+  border-left: 3px solid var(--red); padding-left: 16px;
+  margin-bottom: 20px;
+}
+.rule-item {
+  display: flex; gap: 20px; padding: 20px 24px;
+  border: 1px solid rgba(255,255,255,0.05);
+  background: var(--dark2); margin-bottom: 2px;
+  transition: background 0.2s, border-color 0.2s;
+}
+.rule-item:hover {
+  background: #141414; border-color: rgba(255,255,255,0.09);
+}
+.rule-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 2px;
+  color: var(--red); min-width: 36px; padding-top: 2px;
+}
+.rule-text { font-size: 14px; line-height: 1.75; color: #ccc; }
+.rule-text strong { color: var(--white); font-weight: 600; }
+
+.sanction-tag {
+  display: inline-block; margin-top: 6px;
+  padding: 3px 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.sanction-warn { background: rgba(255,180,0,0.12); color: #f0a500; }
+.sanction-ban  { background: rgba(224,21,42,0.12);  color: var(--red); }
+.sanction-kick { background: rgba(100,100,255,0.12); color: #8899ff; }
+
+.rules-intro {
+  padding: 28px 32px; background: rgba(224,21,42,0.07);
+  border: 1px solid rgba(224,21,42,0.2);
+  margin: 0 60px 48px; font-size: 14px; color: #bbb; line-height: 1.8;
+}
+.rules-intro strong { color: var(--white); }
+
+    
+.streamers-container { padding: 0 60px 80px; }
+.streamers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2px; margin-bottom: 80px;
+}
+.streamer-card {
+  background: #ff000009;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 4px;
+  overflow: hidden; position: relative;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.streamer-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-3px); }
+.streamer-banner {
+  height: 100px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.streamer-banner::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 30%, var(--dark2) 100%);
+}
+.streamer-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--red) 0%, var(--purple) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  margin: -32px 24px 0; position: relative; z-index: 2;
+  border: 3px solid var(--dark2);
+  flex-shrink: 0;
+}
+.streamer-header { display: flex; align-items: flex-end; padding: 0 24px 0; }
+.streamer-meta { padding: 12px 0 0 16px; }
+.streamer-name { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
+.streamer-tag { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.streamer-body { padding: 16px 24px 20px; }
+.streamer-desc { font-size: 13px; color: #ffffff; line-height: 1.65; margin-bottom: 16px; }
+.streamer-stats { display: flex; gap: 24px; margin-bottom: 20px; }
+.stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; color: var(--white); }
+.stat-lbl { font-size: 11px; color: var(--gray); letter-spacing: 1px; text-transform: uppercase; }
+.streamer-links { display: flex; gap: 8px; }
+.btn-stream {
+  flex: 1; padding: 10px; text-align: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  border: 1px solid;
+}
+.btn-youtube { background: rgba(255,0,0,0.1); border-color: rgba(255,0,0,0.3); color: #ff4444; }
+.btn-youtube:hover { background: #ff0000; color: #fff; border-color: #ff0000; }
+.btn-tiktok { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); color: #ccc; }
+.btn-tiktok:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+.join-section {
+  padding: 60px; background: var(--dark2);
+  border: 1px solid rgba(255,255,255,0.05);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 40px; flex-wrap: wrap;
+}
+.join-text h2 { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 900; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+.join-text p { font-size: 14px; color: var(--gray); line-height: 1.7; max-width: 440px; }
+.btn-apply {
+  padding: 16px 48px; background: var(--red); border: none; color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; cursor: pointer; white-space: nowrap;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  text-decoration: none; display: inline-block;
+}
+.btn-apply:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(224,21,42,0.35); }
+
+    
+    /* Correction Responsive */
+    @media(max-width:768px){
+      .info-section{grid-template-columns:1fr;padding:40px 24px;}
+      .rules-container{padding:0 24px 60px;}
+      .streamers-container{padding:0 24px 60px;}
+      .join-section{flex-direction:column; padding:40px 24px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo" onclick="showPage('accueil')">
+    <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="30,4 37,22 56,22 41,34 47,52 30,41 13,52 19,34 4,22 23,22" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+      <polygon points="30,10 35,22 48,22 38,30 42,44 30,36 18,44 22,30 12,22 25,22" fill="#e0152a" opacity="0.9"/>
+    </svg>
+  </div>
+  <ul class="nav-links">
+    <li><a id="link-accueil" class="active" onclick="showPage('accueil')">Accueil</a></li>
+    <li><a id="link-reglement" onclick="showPage('reglement')">Règlement</a></li>
+    <li><a id="link-streameurs" onclick="showPage('streameurs')">Streameurs</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="player-count">
+      <div class="play-icon"></div>
+      <div class="live-dot"></div>
+      <span>LIVE</span>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE ACCUEIL -->
+<div id="page-accueil" class="tab-content active">
+  <section class="hero">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="load.mp4" type="video/mp4"/>
+    </video>
+    <div class="hero-bg"></div>
+    <div class="hero-vignette"></div>
+    <div class="hero-bottom-fade"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Rejoignez l'aventure</p>
+      <h1 class="hero-title">Devenez qui<br>vous voulez !</h1>
+      <a href="fivem://connect/cfx.re/join/e6ervxm" class="btn-join">Nous Rejoindre</a>
+    </div>
+  </section>
+
+  <section class="info-section">
+    <div class="info-card">
+      <div class="info-card-num">01 — Serveur</div>
+      <h3>Roleplay Immersif</h3>
+      <p>Un serveur FiveM sérieux où chaque détail compte. Économie réelle, métiers, gangs, et bien plus encore.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-card-num">02 — Communauté</div>
+      <h3>Des milliers de joueurs</h3>
+      <p>Une communauté active et bienveillante. Rejoins notre Discord pour rencontrer les autres membres.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-card-num">03 — Événements</div>
+      <h3>Events réguliers</h3>
+      <p>Des événements organisés par le staff chaque semaine. Ne rate aucune aventure sur Redcity.</p>
+    </div>
+  </section>
+</div>
+
+<!-- PAGE REGLEMENT -->
+<div id="page-reglement" class="tab-content">
+  <div class="page-header">
+    <div class="page-header-tag">Documentation officielle</div>
+    <h1>Règlement</h1>
+    <p>Lis attentivement les règles avant de rejoindre le serveur. Tout manquement peut entraîner des sanctions.</p>
+  </div>
+
+  <div class="rules-intro">
+    <strong>⚠ Note importante :</strong> Ce règlement est applicable à tous les joueurs sans exception, qu'ils soient nouveaux ou anciens. L'ignorance des règles ne constitue pas une excuse valable. En rejoignant Redcity, vous acceptez l'intégralité de ces règles.
+  </div>
+
+  <div class="rules-container">
+    <!-- §1 -->
+    <div class="rules-category">
+      <div class="rules-cat-title">§1 — Comportement général</div>
+      <div class="rule-item">
+        <span class="rule-num">1.1</span>
+        <div class="rule-text">
+          <strong>Respect obligatoire | </strong> On est là pour jouer ensemble, pas pour se prendre la tête. Le respect entre joueurs, staff et streameurs est obligatoire. Les insultes, propos déplacés, harcèlement ou discrimination n’ont rien à faire ici.
+          <br><span class="sanction-tag sanction-ban">BAN permanent</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">1.2</span>
+        <div class="rule-text">
+          <strong>Ambiance du serveur | </strong>Si tu viens pour provoquer, rager ou casser l’ambiance, ça va pas le faire longtemps. On attend un minimum de maturité et de fair-play.
+          <br><span class="sanction-tag sanction-warn">Avertissement / sanction progressive</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">1.3</span>
+        <div class="rule-text">
+          <strong>Langue du serveur | </strong>Le serveur est francophone. Merci de parler français en jeu et dans les chats publics pour que tout le monde puisse suivre.
+          <br><span class="sanction-tag sanction-kick">Kick</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- §2 -->
+    <div class="rules-category">
+      <div class="rules-cat-title">§2 — Règles de Roleplay</div>
+      <div class="rule-item">
+        <span class="rule-num">2.1</span>
+        <div class="rule-text">
+          <strong>Reste dans ton personnage | </strong>Une fois connecté, tu es ton personnage. Le hors-RP doit rester exceptionnel et justifié.
+          <br><span class="sanction-tag sanction-warn">Avertissement</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">2.2</span>
+        <div class="rule-text">
+          <strong>Valeur de vie | </strong>Ton personnage tient à sa vie. Tu ne fonces pas dans une situation dangereuse comme si tu étais invincible.
+          <br><span class="sanction-tag sanction-warn">Avertissement</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">2.3</span>
+        <div class="rule-text">
+          <strong>RDM interdit | </strong>Tuer quelqu’un sans raison RP valable = interdit. Il faut un contexte, une histoire, une logique.
+          <br><span class="sanction-tag sanction-ban">BAN temporaire</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">2.4</span>
+        <div class="rule-text">
+          <strong>VDM interdit | </strong>Utiliser un véhicule comme arme sans raison RP solide, c’est non.
+          <br><span class="sanction-tag sanction-ban">BAN temporaire</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">2.5</span>
+        <div class="rule-text">
+          <strong>Métagaming | </strong>Utiliser des infos vues sur Discord, stream ou ailleurs pour ton RP = interdit. Si ton personnage ne le sait pas, toi non plus.
+          <br><span class="sanction-tag sanction-ban">BAN temporaire</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">2.6</span>
+        <div class="rule-text">
+          <strong>Powergaming | </strong>Tu ne forces pas une action à un autre joueur sans lui laisser de réaction. Le RP, c’est un échange, pas un script solo.
+          <br><span class="sanction-tag sanction-warn">Avertissement</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- §3 -->
+    <div class="rules-category">
+      <div class="rules-cat-title">§3 — Zones & situations</div>
+      <div class="rule-item">
+        <span class="rule-num">3.1</span>
+        <div class="rule-text">
+          <strong>Safezone | </strong>Les zones comme l’hôpital ou le commissariat sont protégées. Pas de violence, pas de vol, pas d’embrouille.
+          <br><span class="sanction-tag sanction-ban">BAN temporaire</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">3.2</span>
+        <div class="rule-text">
+          <strong>Prise d'otage | </strong>C’est autorisé, mais pas n’importe comment : Minimum 2 personnes côté criminel, un vrai scénario RP, et le respect de l’otage.
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">3.3</span>
+        <div class="rule-text">
+          <strong>Braquages | </strong>Un braquage, ça se prépare. Pas de spam de braquages en boucle sans RP derrière. Variez vos scènes, soyez cohérents.
+        </div>
+      </div>
+    </div>
+
+    <!-- §4 -->
+    <div class="rules-category">
+      <div class="rules-cat-title">§4 — Technique & triche</div>
+      <div class="rule-item">
+        <span class="rule-num">4.1</span>
+        <div class="rule-text">
+          <strong>Cheat = dehors | </strong>On ne discute pas : cheat, mod menu, script interdit = ban permanent direct.
+          <br><span class="sanction-tag sanction-ban">BAN permanent</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">4.2</span>
+        <div class="rule-text">
+          <strong>Bugs | </strong>Tu trouves un bug ? Tu le report. Tu l’exploites ? Tu prends une sanction.
+          <br><span class="sanction-tag sanction-ban">BAN temporaire</span>
+        </div>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">4.3</span>
+        <div class="rule-text">
+          <strong>Multi-comptes | </strong>Créer plusieurs comptes pour contourner une sanction = interdit.
+          <br><span class="sanction-tag sanction-ban">BAN permanent</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- §5 -->
+    <div class="rules-category">
+      <div class="rules-cat-title">§5 — Staff & administration</div>
+      <div class="rule-item">
+        <span class="rule-num">5.1</span>
+        <div class="rule-text">
+          <strong>Décisions du staff | </strong>Le staff est là pour gérer le serveur. Les décisions doivent être respectées.
+          <br><span class="sanction-tag sanction-ban">aggravation possible</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE STREAMEURS -->
+<div id="page-streameurs" class="tab-content">
+  <div class="page-header">
+    <div class="page-header-tag">Nos créateurs de contenu</div>
+    <h1>Streameurs</h1>
+    <p>Découvre les streameurs officiels de Redcity et suis leurs aventures en direct.</p>
+  </div>
+
+  <div class="streamers-container">
+    <div class="streamers-grid">
+      <!-- Streamer 1 -->
+      <div class="streamer-card">
+        <div class="streamer-banner" style="background: linear-gradient(135deg,#4d0041,#ff00ff);">
+          <img src="https://i.postimg.cc/zDKKPQV2/1500x500-streamerredcitybyskyz.png" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="streamer-header">
+          <div class="streamer-avatar">
+            <img src="https://i.postimg.cc/rsPB4pxP/image.png" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+          </div>
+          <div class="streamer-meta">
+            <div class="streamer-name">fl.x.v.y</div>
+            <div class="streamer-tag">Streamer Officiel · Tiktok</div>
+          </div>
+        </div>
+        <div class="streamer-body">
+          <div class="streamer-desc">Spécialiste du RP police sur Redcity. Connu pour ses role de chief épiques et ses sessions en group avec ces collegue et pour ces musique magistral</div>
+          <div class="streamer-stats">
+            <div class="stat"><div class="stat-val">3K9</div><div class="stat-lbl">Followers</div></div>
+          </div>
+          <div class="streamer-links">
+            <a href="https://www.youtube.com/@azarisprodigee" target="_blank" class="btn-stream btn-youtube">Youtube</a>
+            <a href="https://www.tiktok.com/@fl.x.v.y" target="_blank" class="btn-stream btn-tiktok">TikTok</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streamer 2 -->
+      <div class="streamer-card">
+        <div class="streamer-banner" style="background: linear-gradient(135deg,#4d0041,#ff00ff);">
+          <img src="https://i.postimg.cc/13jKZqPr/1500x500-streamerredcitybyskyz-(1).png" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="streamer-header">
+          <div class="streamer-avatar">
+            <img src="https://i.postimg.cc/xT7kfyJk/image.png" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+          </div>
+          <div class="streamer-meta">
+            <div class="streamer-name">Thathan</div>
+            <div class="streamer-tag">Streamer Officiel · Tiktok</div>
+          </div>
+        </div>
+        <div class="streamer-body">
+          <div class="streamer-desc">Joueur connu pour etre le fondateur de Redcity</div>
+          <div class="streamer-stats">
+            <div class="stat"><div class="stat-val">650</div><div class="stat-lbl">Followers</div></div>
+          </div>
+          <div class="streamer-links">
+            <a href="https://www.tiktok.com/@thathan_rl" target="_blank" class="btn-stream btn-tiktok">Tiktok</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANDIDATURE -->
+    <div class="join-section">
+      <div class="join-text">
+        <h2>Tu veux devenir<br>Streameur Officiel ?</h2>
+        <p>Tu streames Redcity et tu veux rejoindre notre programme officiel ? Ouvre un ticket sur notre Discord et présente ta candidature.</p>
+      </div>
+      <a href="https://discord.gg/PYZrFukSqu" target="_blank" class="btn-apply">Postuler sur Discord</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">© 2025 Redcity — Tous droits réservés</div>
+  <div class="footer-socials">
+    <a href="https://discord.gg/PYZrFukSqu" target="_blank" title="Discord"><svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.032.054a19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+    <a href="https://www.tiktok.com/@alice.061222E" target="_blank" title="TikTok"><svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.82a8.19 8.19 0 004.79 1.54V6.89a4.85 4.85 0 01-1.02-.2z"/></svg></a>
+    <a href="https://www.youtube.com/@RedcityFIVEM" target="_blank" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+    <a href="https://twitter.com/VOTRE_COMPTE" target="_blank" title="Twitter/X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+  </div>
+</footer>
+
+<script>
+  function showPage(pageId) {
+    // Cacher tous les onglets
+    document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+    // Enlever l'état actif des liens
+    document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+    
+    // Afficher la page et activer le lien
+    document.getElementById('page-' + pageId).classList.add('active');
+    document.getElementById('link-' + pageId).classList.add('active');
+    
+    // Scroll en haut
+    window.scrollTo(0, 0);
+  }
+</script>
+
+</body>
+</html>
